@@ -1,0 +1,310 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amssymb,mathtools}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={A counterexample to a mixed weak-type estimate for the Bergman projection},
+  pdfauthor={Dmitry Serikov}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\leannote}[1]{\par\smallskip\noindent{\footnotesize\raggedright Lean: #1.\par}\smallskip}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\DD}{\mathbb{D}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\ave}[1]{\langle#1\rangle}
+\newcommand{\weak}[2]{\norm{#1}_{L^{1,\infty}(\HH,#2)}}
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\im}{Im}
+
+\title[A mixed weak-type estimate for the Bergman projection]{A counterexample to a mixed weak-type estimate for the Bergman projection}
+\author{Dmitry Serikov}
+\email{dmitry.serikoff@gmail.com}
+\subjclass[2020]{Primary 42B20; Secondary 32A25, 32A36, 42B25, 68V20}
+\keywords{Bergman projection, B\'ekoll\'e--Bonami weights, mixed weak-type estimates, bounded hyperbolic oscillation}
+\date{December 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\begin{abstract}
+Chen, Nieraeth, Stockdale and Wagner conjectured that for $u\in B_1$ and $v\in B_\infty$ on the upper half-plane the operator $f\mapsto v^{-1}P^+(fv)$, where $P^+$ is the positive Bergman operator, is bounded from $L^1(uv)$ to $L^{1,\infty}(uv)$, by analogy with Sawyer's conjecture for Muckenhoupt weights, which is now a theorem. We give an explicit weight $\sigma$ for which this fails with $u=v=\sigma$. The weight is bounded on every Carleson tent, its $B_1$ and $B_\infty$ characteristics are at most $11/3$, and there is $f\in L^1(\sigma^2)$ with $\sigma^{-1}P^+(f\sigma)\notin L^{1,\infty}(\sigma^2)$. The estimate also fails for the Bergman projection $P$ itself. Within the class of weights which are bounded above and below there is no constant which depends on the two characteristics in a monotone way. The weight does not have bounded hyperbolic oscillation, which is the hypothesis under which the case $u=v$ is known. All theorems, propositions and lemmas are verified in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+\subsection*{The question}
+Let $\HH=\{z\in\C:\im z>0\}$ with the Lebesgue measure $A$. The Bergman projection and the positive Bergman operator are
+\[
+Pg(z)=-\frac1\pi\int_\HH\frac{g(w)}{(z-\overline w)^2}\,dA(w),\qquad
+P^+g(z)=\frac1\pi\int_\HH\frac{\abs{g(w)}}{\abs{z-\overline w}^2}\,dA(w).
+\]
+For a bounded interval $I\subset\R$ of positive length $\ell(I)$ let $Q_I=I\times(0,\ell(I)]$ be the Carleson tent and $T_I=I\times(\ell(I)/2,\ell(I)]$ its upper half. A weight is a locally integrable function on $\HH$ which is positive almost everywhere. With $\ave{f}_{Q}=\frac1{A(Q)}\int_{Q}\abs f\,dA$ and $Mf=\sup_I\ave{f}_{Q_I}\1_{Q_I}$ put
+\[
+[\sigma]_{B_1}=\sup_I\,\ave\sigma_{Q_I}\norm{\sigma^{-1}}_{L^\infty(Q_I)},\qquad
+[\sigma]_{B_\infty}=\sup_I\frac1{\sigma(Q_I)}\int_{Q_I}M(\sigma\1_{Q_I})\,dA .
+\]
+Together with the classes $B_p$, $1<p<\infty$, of B\'ekoll\'e and Bonami \cite{BB78,Be82}, they govern the weighted theory of $P$ and $P^+$. The definitions are those of Chen, Nieraeth, Stockdale and Wagner~\cite{CNSW25}, who proved, among other results, quantitative weak-type bounds for $P^+$ and a mixed weak-type estimate under additional hypotheses, and posed the following conjecture \cite[Conjecture~1.6]{CNSW25}: \emph{if $u\in B_1$ and $v\in B_\infty$, then there is $C_{u,v}>0$, depending on $[u]_{B_1}$ and $[v]_{B_\infty}$, such that}
+\begin{equation}\label{eq:conj}
+\weak{v^{-1}P^+(fv)}{uv}\lesssim C_{u,v}\norm f_{L^1(\HH,uv)}\qquad\text{for all }f\in L^1(\HH,uv).
+\end{equation}
+The model is the estimate $\norm{v^{-1}T(fv)}_{L^{1,\infty}(\R^n,uv)}\lesssim\norm{f}_{L^1(\R^n,uv)}$ for Calder\'on--Zygmund operators $T$ with $u\in A_1$ and $v\in A_\infty$ on $\R^n$, conjectured by Sawyer~\cite{Saw85} in a special case and proved by Cruz-Uribe, Martell and P\'erez~\cite{CMP05} for $u\in A_1$ and $v\in A_1$ or $v\in A_\infty(u)$, and by Li, Ombrosi and P\'erez~\cite{LOP19} in general.
+
+We show that \eqref{eq:conj} does not hold in this generality, even for $u=v\in B_1$.
+
+\subsection*{Results}
+
+\begin{theorem}\label{thm:single}
+There is a measurable function $\sigma\ge1$ on $\HH$ with the following properties.
+\begin{enumerate}[label=(\roman*)]
+\item $\sigma$ is bounded on every tent $Q_I$. In particular $\sigma$ and $\sigma^2$ are weights and are integrable on every tent.
+\item $[\sigma]_{B_1}\le\frac{11}3$ and $[\sigma]_{B_\infty}\le\frac{11}3$.
+\item There is $f\in L^1(\HH,\sigma^2)$ with $\weak{\sigma^{-1}P^+(f\sigma)}{\sigma^2}=\infty$. In particular \eqref{eq:conj} fails for $u=v=\sigma$ with every finite constant.
+\item There is no $C<\infty$ with $\weak{\sigma^{-1}P(f\sigma)}{\sigma^2}\le C\norm f_{L^1(\HH,\sigma^2)}$ for all $f\in L^1(\HH,\sigma^2)$.
+\end{enumerate}
+\end{theorem}
+\leannote{\lean{single_pair_fails}, \lean{not_mixedWeakTypeStatement}, \lean{MixedWeakTypeStatement}}
+
+The integrals which define $P(f\sigma)$ in (iv) converge absolutely at every point of $\HH$, see Lemma~\ref{lem:conv}. The conjecture in \cite{CNSW25} concerns $P^+$ only; the statements about $P$ are additional.
+
+\begin{theorem}\label{thm:uniform}
+For every $n\in\mathbb N$ there are a weight $\sigma$ with $1\le\sigma\le M$ for some constant $M$, with $[\sigma]_{B_1}\le\frac{11}3$ and $[\sigma]_{B_\infty}\le\frac{11}3$, and a function $f$ with $\norm f_{L^1(\HH,\sigma^2)}=1$ such that
+\[
+\weak{\sigma^{-1}P^+(f\sigma)}{\sigma^2}\ge\frac n{6\pi}\qquad\text{and}\qquad\weak{\sigma^{-1}P(f\sigma)}{\sigma^2}\ge\frac n{6\pi}.
+\]
+Consequently, if $\varphi$ is increasing in both variables and finite at $(\frac{11}3,\frac{11}3)$, then $\varphi([u]_{B_1},[v]_{B_\infty})$ is not an admissible constant in \eqref{eq:conj} (any implicit constant in $\lesssim$ may be absorbed into $\varphi$), nor in the same estimate for $P$, for all weights $u,v$ which are bounded above and below.
+\end{theorem}
+\leannote{\lean{uniform_estimate_fails}, \lean{no_monotone_constant}}
+
+The conjecture asserts two things: that for each pair $u\in B_1$, $v\in B_\infty$ some finite constant exists, and that it can be chosen as a function of the characteristics. Theorem~\ref{thm:single} contradicts the first assertion and therefore both. For the weights of Theorem~\ref{thm:uniform} each single estimate does hold with a finite constant, by the unweighted weak-type bound, since they are bounded above and below; this theorem contradicts only the uniformity, but it does so for weights which are bounded, so that the failure is not caused by the growth of $\sigma$ at the boundary or at infinity. The monotonicity of $\varphi$ is assumed there because our bound $\frac{11}3$ on the characteristics is not optimal; by Theorem~\ref{thm:single} no finite-valued function $\varphi$ is admissible for general weights.
+
+\subsection*{The idea}
+On the scale of a tent $Q_I$ the condition $B_1$ controls only averages over $Q_I$. It gives no information on the distribution of $\sigma$ inside $T_I$ on smaller scales, because every tent which meets $T_I$ has length greater than $\ell(I)/2$. We therefore concentrate $\sigma$, on each scale $2^{-k}$, on one rectangle of area comparable with $16^{-k}$, where $\sigma$ is comparable with $4^k$. The average of $\sigma$ stays bounded, but $\sigma^2$ gives the same mass $\frac1{36\pi}$ to all these rectangles. If $f\sigma$ is a unit mass much closer to the boundary, $P^+(f\sigma)$ is comparable with $4^k$ on the rectangle of scale $2^{-k}$, so that $\sigma^{-1}P^+(f\sigma)$ is bounded below by a fixed constant on all of them. In $\R^n$ a function in $A_1$ cannot behave like this, since small balls are admitted there.
+
+\subsection*{Relation to positive results}\label{sub:positive}
+A weight $\sigma$ has bounded hyperbolic oscillation (\cite{APR19}; we use the form of \cite{CNSW25}) if there is $c>0$ with $\sigma(z)\le c\,\sigma(w)$ for all $I$ and all $z,w\in T_I$. We compare the example with three results.
+
+\smallskip
+(a) \emph{Theorem~1.4 of \cite{CNSW25}} gives \eqref{eq:conj} in two cases: (1) $u\in B_1$, $v\in B_p(u)$ for some $1<p<\infty$, and $uv$ has bounded hyperbolic oscillation; (2) $v\in B_1$ has bounded hyperbolic oscillation and $u\in B_1(v)$. Here $B_p(u)$ is defined with the measure $u\,dA$ in place of $A$.
+
+\begin{proposition}\label{prop:hyp}
+Let $\sigma$ be the weight constructed in Section~\ref{sec:proofs} for Theorem~\ref{thm:single}.
+\begin{enumerate}[label=(\roman*)]
+\item Neither $\sigma$ nor $\sigma^2$ has bounded hyperbolic oscillation.
+\item For $m\ge2$ and $I_m=[m,m+1)$ one has $\int_{Q_{I_m}}\sigma^2\,dA\ge\frac{4^m}{12\pi}$ and $\int_{Q_{I_m}}\sigma\,dA\le\frac{11}3$.
+\end{enumerate}
+\end{proposition}
+\leannote{\lean{tower_not_bho}, \lean{tower_tent_integrals}}
+
+By (i) the hypothesis on hyperbolic oscillation fails in both cases. By (ii) the hypotheses $v\in B_p(u)$ and $u\in B_1(v)$ fail as well. Indeed, for $u=v=\sigma$ the condition $u\in B_1(v)$ requires that $\int_{Q_I}\sigma^2/\int_{Q_I}\sigma$ be bounded by a constant times the essential infimum of $\sigma$ on $Q_I$, which is $1$ for $I=I_m$; and $v\in B_p(u)$ requires that
+\[
+\frac{\int_{Q_I}\sigma^2\,dA}{\int_{Q_I}\sigma\,dA}\left(\frac{\int_{Q_I}\sigma^{2-p'}\,dA}{\int_{Q_I}\sigma\,dA}\right)^{p-1}
+\]
+be bounded, whereas the second factor is bounded below for $I=I_m$, because $\sigma=1$ on more than half of $Q_{I_m}$. Hence the example shows that the hypotheses of Theorem~1.4 of \cite{CNSW25} cannot all be dropped.
+
+\smallskip
+(b) \emph{Theorem~1.8 of Green, Stockdale, Sweeting and Wagner}~\cite{GSSW26} confirms the case $u=v$ of the conjecture, on the unit disc, for $u\in B_1$ of bounded hyperbolic oscillation. Here exactly one hypothesis is violated (on the disc, after the transfer of Remark~\ref{rem:disc}): the weight of Theorem~\ref{thm:single} satisfies $u=v\in B_1$, and only the condition on the oscillation fails. So for $u=v\in B_1$ this condition cannot be omitted. In connection with Problem~1.7 of \cite{GSSW26} (characterising the weights $u$ for which $f\mapsto u^{-1}P^+(fu)$ maps $L^p(\DD,u^2)$ to $L^{p,\infty}(\DD,u^2)$), this shows that $B_1$ is not sufficient at $p=1$. Moreover, our weight satisfies the necessary condition of \cite{GSSW26} at $p=1$ (for every tent $Q_I$ and $t>0$ one has $t\,\sigma^2(Q_I\cap\{\sigma<1/t\})\le 3A(Q_I)$, while $\norm{\sigma^{-1}}_{L^\infty(Q_I)}=1$); thus at $p=1$ that necessary condition is not sufficient without bounded hyperbolic oscillation, in contrast to Theorem~5.3 of \cite{GSSW26} for $p>1$. The weights $\abs{\psi'}$ with $\psi$ conformal, to which Theorem~1.8 is applied in \cite{GSSW26}, always have bounded hyperbolic oscillation, and the results there on planar domains are not affected.
+
+\smallskip
+(c) \emph{Theorem~1.1 of \cite{CNSW25}}, the case $v\equiv1$, holds for all $u\in B_1$ without a condition on the oscillation. There the singular behaviour of $u$ within $T_I$ is harmless, because $u$ enters only once.
+
+\smallskip
+It remains open whether \eqref{eq:conj} holds for $u\in B_1$ and $v\in B_\infty$ when both weights, or their product, have bounded hyperbolic oscillation, whether bounded hyperbolic oscillation is needed in Theorem~1.4 of \cite{CNSW25} in the presence of $v\in B_p(u)$ or $u\in B_1(v)$, and whether \eqref{eq:conj} holds for $u\equiv 1$ and general $v\in B_\infty$.
+
+\subsection*{Earlier work}
+We quote the conjecture from the third arXiv version of \cite{CNSW25} (19~November 2025). To our knowledge it has been taken up only in \cite{GSSW26}, where the case described in~(b) is proved; \cite{CMR26} uses other results of \cite{CNSW25}. We are not aware of an earlier counterexample.
+
+\subsection*{Formal verification}
+All theorems, propositions and lemmas are formalised in Lean~4 with Mathlib, with the operators defined by integrals over $\HH$ and without hypotheses taken from the literature. The names of the formal statements are given in the text. The remarks, and the consequences for the classes $B_p(u)$ and $B_1(v)$ drawn above from Proposition~\ref{prop:hyp}, are not formalised. Formal developments on B\'ekoll\'e--Bonami weights on the unit disc are contained in the collection \cite{FP26} (revision \texttt{bad0998}, modules \nolinkurl{PaperLib/Analysis/Complex/BekolleBonami}): Carleson boxes and dyadic grids, the maximal function, the classes $B_1$ and $B_p$, bounded hyperbolic oscillation, a weak-type characterisation of dyadic $B_p$, and weighted $L^2$ bounds for the two Bergman operators. The half-plane, the class $B_\infty$ as defined above and mixed estimates are not treated there. Our development does not depend on it.
+
+\section{Definitions and preliminaries}\label{sec:prelim}
+
+Intervals may be open, closed or half-open; the supremum in the definitions runs over all of them. For a weight $\sigma$ the quasinorm is
+\[
+\weak F\sigma=\sup_{t>0}\,t\,\sigma(\{z\in\HH:\abs{F(z)}>t\}),\qquad \sigma(E)=\int_E\sigma\,dA .
+\]
+A weight need not be integrable on the tents; an example is $\sigma(x+iy)=y^{-2}$. If $\sigma(Q_I)=\infty$ for some $I$, the quotient in the definition of $[\sigma]_{B_\infty}$ has no meaning, and we put $[\sigma]_{B_\infty}=\infty$. This restricts the class $B_\infty$ and does not weaken the negative results below, whose weights are integrable on every tent. For $[\sigma]_{B_1}$ no convention is needed: if $\sigma(Q_I)=\infty$, then $\ave\sigma_{Q_I}=\infty$ and $\norm{\sigma^{-1}}_{L^\infty(Q_I)}>0$, so that $[\sigma]_{B_1}=\infty$.
+
+In the formal text the characteristics, the norms and $P^+g$ take values in $[0,\infty]$. The rule $\infty^{-1}\cdot\infty=0$, which holds there, would give the value $0$ for the quotient above; therefore the case $\sigma(Q_I)=\infty$ is a separate clause in the definition of \lean{charBinf}. The function $Pg$ is a Bochner integral. The formula for $P$ in \cite{CNSW25} is printed without the minus sign; this does not influence the modulus.
+\leannote{\lean{upperHalf}, \lean{IsInterval}, \lean{len}, \lean{tent}, \lean{topHalf}, \lean{avg}, \lean{maximal}, \lean{charB1}, \lean{charBinf}, \lean{IsWeight}, \lean{BoundedHyperbolicOscillation}, \lean{weighted}, \lean{normL1}, \lean{MemL1}, \lean{normWeak}, \lean{posBergman}, \lean{bergman}, \lean{mixedPos}, \lean{mixedProj}, \lean{MixedBoundPos}, \lean{MixedBoundProj}, \lean{charBinf_eq_top}, \lean{charB1_eq_top}}
+
+\begin{lemma}\label{lem:basic}
+\begin{enumerate}[label=(\roman*)]
+\item $A(Q_I)=\ell(I)^2$.
+\item A measurable function $\sigma>0$ which is bounded on every tent is a weight.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The first statement is clear. For the second, every $z\in\HH$ has a neighbourhood contained in a tent, for instance in $Q_I$ with $I=[\re z-\im z-1,\re z+\im z+1)$.
+\end{proof}
+\leannote{\lean{measurableSet_upperHalf}, \lean{measurableSet_rect}, \lean{volume_rect}, \lean{IsInterval.volume_eq}, \lean{IsInterval.len_pos}, \lean{IsInterval.measurableSet_tent}, \lean{IsInterval.volume_tent}, \lean{isInterval_Ico}, \lean{len_Ico}, \lean{tent_subset}, \lean{isWeight_of_bounded}}
+
+\begin{lemma}\label{lem:conv}
+\begin{enumerate}[label=(\roman*)]
+\item If $g\in L^1(\HH)$, then for every $z\in\HH$ the integral defining $Pg(z)$ converges absolutely, and $\abs{Pg(z)}\le P^+g(z)<\infty$.
+\item If $u,v\ge1$ are measurable and $f\in L^1(\HH,uv)$, then $fv\in L^1(\HH)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For (i) note $\abs{z-\overline w}\ge\im z+\im w\ge\im z$. For (ii), $\abs{fv}\le\abs f\,uv$.
+\end{proof}
+\leannote{\lean{kernel_norm_le}, \lean{measurable_kernel}, \lean{integrable_bergman}, \lean{posBergman_lt_top}, \lean{enorm_bergman_le}, \lean{normL1_eq}, \lean{integrableOn_mul_of_memL1}}
+
+\section{The weights}\label{sec:weights}
+
+For $a\in\R$ and an integer $k\ge5$ let
+\[
+G_k(a)=\bigl[a,\,a+18\pi\,8^{-k}\bigr]\times\bigl(2^{-k-1},2^{-k}\bigr],\qquad h_k=\frac{4^k}{18\pi}.
+\]
+Then $A(G_k(a))=9\pi\,16^{-k}$ and $h_k\ge1$. Given a set $S$ of integers $k\ge5$ and a sequence $a=(a_k)$ of real numbers, define
+\[
+\sigma_{a,S}(z)=\begin{cases}h_k,&z\in G_k(a_k)\text{ for some }k\in S,\\ 1,&\text{otherwise.}\end{cases}
+\]
+This is well defined, since for different $k$ the sets $G_k(a_k)$ lie at different heights, whatever the positions $a_k$ are.
+\leannote{\lean{spike}, \lean{height}, \lean{excess}, \lean{spikeWeight}, \lean{measurableSet_spike}, \lean{volume_spike}, \lean{spike_subset}, \lean{level_unique}, \lean{one_le_height}, \lean{excess_of_mem}, \lean{excess_of_notMem}, \lean{excess_ne_top}, \lean{spikeWeight_of_mem}, \lean{spikeWeight_of_notMem}, \lean{one_le_spikeWeight}, \lean{measurable_excess}, \lean{measurable_spikeWeight}, \lean{enorm_spikeWeight}}
+
+\begin{lemma}\label{lem:B1}
+For all $a$ and $S$ and every interval $I$ one has $\ave{\sigma_{a,S}}_{Q_I}\le\frac{11}3$. Consequently $[\sigma_{a,S}]_{B_1}\le\frac{11}3$ and $[\sigma_{a,S}]_{B_\infty}\le\frac{11}3$.
+\end{lemma}
+\begin{proof}
+Let $\ell=\ell(I)$ and $\sigma=\sigma_{a,S}$. If $G_k(a_k)$ meets $Q_I$, then $2^{-k-1}<\ell$, that is $4^{-k}<4\ell^2$. The integral of $\sigma-1$ over $G_k(a_k)$ is at most $h_kA(G_k(a_k))=\frac12 4^{-k}$. Hence
+\[
+\int_{Q_I}(\sigma-1)\,dA\le\frac12\sum_{k:\,4^{-k}<4\ell^2}4^{-k}\le\frac12\cdot\frac43\cdot4\ell^2=\frac83\,\ell^2,
+\]
+and the average of $\sigma$ over $Q_I$ is at most $1+\frac83$. Since $\sigma\ge1$, we have $\norm{\sigma^{-1}}_{L^\infty(Q_I)}\le1$, which gives the bound for $B_1$. Moreover, $M(\sigma\1_{Q_I})\le\sup_J\ave\sigma_{Q_J}\le\frac{11}3$ everywhere, and $\sigma(Q_I)\ge A(Q_I)$, which gives the bound for $B_\infty$.
+\end{proof}
+\leannote{\lean{sum_levels_le}, \lean{lintegral_excess_tent}, \lean{lintegral_tent_lt_top}, \lean{avg_spikeWeight_le}, \lean{charB1_spikeWeight_le}, \lean{charBinf_spikeWeight_le}}
+
+The positions play no role: there is one rectangle for each scale, and the proof counts scales only.
+
+\begin{lemma}\label{lem:mass}
+\begin{enumerate}[label=(\roman*)]
+\item If for every $R$ only finitely many $k\in S$ satisfy $\abs{a_k}\le R$, then $\sigma_{a,S}$ is bounded on every tent; in particular $\sigma_{a,S}$ and $\sigma_{a,S}^2$ are weights.
+\item For $k\in S$ the measure $\sigma_{a,S}^2\,dA$ gives $G_k(a_k)$ the mass $h_k^2\cdot9\pi\,16^{-k}=\frac1{36\pi}$.
+\item If $F\subseteq S$ is finite and $\abs{G}>t>0$ on $G_k(a_k)$ for all $k\in F$, then $\weak G{\sigma_{a,S}^2}\ge\frac{t\,\#F}{36\pi}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+In (i), a tent is contained in a set $\{\abs{\re z}\le R'\}$ and meets only finitely many of the rectangles; use Lemma~\ref{lem:basic}. Statement (ii) is a computation, and (iii) follows, since the rectangles are disjoint.
+\end{proof}
+\leannote{\lean{spikeWeight_bounded}, \lean{isWeight_spikeWeight}, \lean{isWeight_spikeWeight_sq}, \lean{weighted_spike}, \lean{normWeak_ge}}
+
+\section{Lower bounds}\label{sec:lower}
+
+For $c\in\R$ and $N\in\mathbb N$ let
+\[
+H_N(c)=\bigl[c-2^{-N-3},\,c\bigr)\times\bigl(2^{-N-1},2^{-N}\bigr],\qquad f_{N,c}=\frac{\1_{H_N(c)}}{A(H_N(c))}.
+\]
+\leannote{\lean{testBox}, \lean{bump}, \lean{testFun}, \lean{measurableSet_testBox}, \lean{testBox_subset}, \lean{volume_testBox}, \lean{volume_testBox_ne_zero}, \lean{volume_testBox_ne_top}, \lean{measurable_bump}, \lean{bump_ne_top}, \lean{lintegral_bump}, \lean{enorm_testFun}, \lean{measurable_testFun}, \lean{integrableOn_testFun}}
+
+\begin{lemma}\label{lem:kernel}
+Let $5\le k<N$, $z\in G_k(c)$ and $w\in H_N(c)$. Then
+\[
+\frac1{\abs{z-\overline w}^2}\ge\re\frac{-1}{(z-\overline w)^2}\ge\frac{9}{25}\,4^k .
+\]
+\end{lemma}
+\begin{proof}
+Write $z-\overline w=X+iY$. Then $X=\re z-\re w$ and $Y=\im z+\im w$ satisfy $0\le X\le18\pi8^{-k}+2^{-N-3}$. As $\pi<4$ and $k\ge5$, we have $18\pi\,4^{-k}\le\frac18$, hence $X\le\frac18 2^{-k}+\frac182^{-N}\le\frac14Y$. Moreover $Y\le2^{-k}+2^{-N}\le\frac32\,2^{-k}$. Therefore
+\[
+\re\frac{-1}{(X+iY)^2}=\frac{Y^2-X^2}{(X^2+Y^2)^2}\ge\frac{15/16}{(17/16)^2}\,\frac1{Y^2}\ge\frac{240}{289}\cdot\frac49\,4^k\ge\frac9{25}\,4^k. \qedhere
+\]
+\end{proof}
+\leannote{\lean{kernel_re_ge}, \lean{kernel_enorm_ge}}
+
+\begin{lemma}\label{lem:lower}
+Let $\sigma=\sigma_{a,S}$, $c\in\R$, $N\in\mathbb N$, and assume $a_N\ge c$ if $N\in S$.
+\begin{enumerate}[label=(\roman*)]
+\item $\sigma=1$ on $H_N(c)$ and $\norm{f_{N,c}}_{L^1(\HH,\sigma^2)}=1$.
+\item If $k\in S$, $k<N$ and $a_k=c$, then $\abs{\sigma^{-1}P(f_{N,c}\,\sigma)}>6$ on $G_k(a_k)$.
+\item If $k\in S$, $k<N$, $a_k=c$ and $\abs f\ge s f_{N,c}$ almost everywhere for some $s>0$, then $\sigma^{-1}P^+(f\sigma)>6s$ on $G_k(a_k)$. This holds for all $N$ and $c$, without the assumption on $a_N$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+A rectangle $G_j(a_j)$ which meets $H_N(c)$ has $j=N$ by the heights, and lies to the right of $c$ by assumption; this proves (i). For (ii), $f_{N,c}\,\sigma=f_{N,c}$ has integral $1$, and by Lemma~\ref{lem:kernel} we have $\abs{P f_{N,c}(z)}\ge\re Pf_{N,c}(z)\ge\frac{9}{25\pi}4^k$ for $z\in G_k(c)$. Since $\sigma(z)^{-1}=18\pi\,4^{-k}$, the product is at least $\frac{162}{25}>6$. The proof of (iii) is the same, because $\abs f\sigma\ge sf_{N,c}$.
+\end{proof}
+\leannote{\lean{posBergman_ge}, \lean{bergman_testFun_ge}, \lean{enorm_inv_weight}, \lean{mixedPos_gt}, \lean{spikeWeight_testBox}, \lean{testFun_mul_weight}, \lean{mixedProj_gt}, \lean{lintegral_bump_weighted}, \lean{normL1_testFun}, \lean{memL1_testFun}}
+
+\section{Proofs of the theorems}\label{sec:proofs}
+
+\begin{proof}[Proof of Theorem~\ref{thm:uniform}]
+Let $S=\{5,\dots,n+4\}$, $a_k=0$ for all $k$, $\sigma=\sigma_{a,S}$ and $f=f_{n+5,0}$. Then $1\le\sigma\le\max\{1,h_{n+5}\}$, the characteristics are bounded by Lemma~\ref{lem:B1}, and Lemma~\ref{lem:lower} with Lemma~\ref{lem:mass}(iii) for $t=6$ and $F=S$ gives the lower bound $\frac{6n}{36\pi}=\frac n{6\pi}$ for both operators. If $\varphi$ is as in the theorem, then $\varphi([\sigma]_{B_1},[\sigma]_{B_\infty})\le\varphi(\frac{11}3,\frac{11}3)$, which is smaller than $\frac n{6\pi}$ for large $n$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:single}]
+Let $S=\{k:k\ge5\}$ and let $a_k=m$ for $4^m\le k<4^{m+1}$. Thus the rectangles whose levels lie in $F_m=\{k:4^m\le k<4^{m+1}\}$ form a tower above the point $m$. Put $\sigma=\sigma_{a,S}$. Statements (i) and (ii) follow from Lemmas~\ref{lem:mass} and~\ref{lem:B1}. For $m\ge0$ let $N_m=4^{m+1}$. Then $a_{N_m}=m+1\ge m$, so that Lemma~\ref{lem:lower} applies with $N=N_m$ and $c=m$. For $m\ge2$ all elements of $F_m$ are at least $5$, and $\#F_m=3\cdot4^m$.
+
+For (iv), Lemma~\ref{lem:lower}(ii) and Lemma~\ref{lem:mass}(iii) give
+\[
+\weak{\sigma^{-1}P(f_{N_m,m}\,\sigma)}{\sigma^2}\ge\frac{6\cdot3\cdot4^m}{36\pi}=\frac{4^m}{2\pi},\qquad\norm{f_{N_m,m}}_{L^1(\HH,\sigma^2)}=1\qquad(m\ge2).
+\]
+
+For (iii) let $f=\sum_{m\ge0}2^{-m}f_{N_m,m}$. By Lemma~\ref{lem:lower}(i), $\norm f_{L^1(\HH,\sigma^2)}\le2$. Lemma~\ref{lem:lower}(iii) with $s=2^{-m}$ and Lemma~\ref{lem:mass}(iii) with $t=6\cdot2^{-m}$ show
+\[
+\weak{\sigma^{-1}P^+(f\sigma)}{\sigma^2}\ge\frac{6\cdot2^{-m}\cdot3\cdot4^m}{36\pi}=\frac{2^m}{2\pi}\qquad\text{for all }m\ge2.\qedhere
+\]
+\end{proof}
+\leannote{\lean{position}, \lean{towerWeight}, \lean{position_of_mem}, \lean{position_finite}, \lean{five_le_of_mem}, \lean{position_box}, \lean{card_tower}, \lean{towerSum}, \lean{towerFun}, \lean{measurable_towerSum}, \lean{sum_half}, \lean{enorm_towerFun_le}, \lean{enorm_towerFun_ae}, \lean{normL1_towerFun_le}, \lean{memL1_towerFun}, \lean{eq_top_of_pow_le}, \lean{normWeak_towerFun}, \lean{normWeak_tower_proj}, \lean{tower_no_bound_pos}, \lean{tower_no_bound_proj}}
+
+\begin{proof}[Proof of Proposition~\ref{prop:hyp}]
+(i) Let $k\ge5$ and $I=[a_k,a_k+2^{-k})$. The points $z=a_k+i2^{-k}$ and $w=a_k+2^{-k-1}+i2^{-k}$ belong to $T_I$. We have $\sigma(z)=h_k$, and $\sigma(w)=1$ since $18\pi\,8^{-k}<2^{-k-1}$. As $h_k\to\infty$, neither $\sigma$ nor $\sigma^2$ has bounded hyperbolic oscillation. Moreover, both $\{\sigma=h_k\}\cap T_I$ and $\{\sigma=1\}\cap T_I$ have positive Lebesgue measure, so the same holds for any function equal to $\sigma$ almost everywhere.
+
+(ii) For $m\ge2$ the tent $Q_{I_m}$ contains the $3\cdot4^m$ rectangles with levels in $F_m$, each of mass $\frac1{36\pi}$ for $\sigma^2\,dA$. The second bound is Lemma~\ref{lem:B1}, since $A(Q_{I_m})=1$.
+\end{proof}
+
+\section{Remarks}\label{sec:remarks}
+
+The remarks of this section are not formalised.
+
+\begin{remark}[A single function for $P$]
+In Theorem~\ref{thm:single} there is also $f\in L^1(\HH,\sigma^2)$ with $\sigma^{-1}P(f\sigma)\notin L^{1,\infty}(\HH,\sigma^2)$. Otherwise $f\mapsto\sigma^{-1}P(f\sigma)$ would be a linear map from $L^1(\HH,\sigma^2)$ to $L^{1,\infty}(\HH,\sigma^2)$; its graph is closed, since by the proof of Lemma~\ref{lem:conv} convergence in $L^1(\HH,\sigma^2)$ implies pointwise convergence of the images. By the closed graph theorem, which holds for complete metrisable topological vector spaces, the map would be bounded, in contradiction to (iv).
+\end{remark}
+
+\begin{remark}[The maximal operator]
+The same weights show that the mixed estimate fails for the maximal operator $M$ over tents. Let $5\le k<N$, $k\in S$, $a_k=c$, and $a_N\ge c$ if $N\in S$. The tent over $[c-2^{-k-1},c+2^{-k-1})$ contains $G_k(c)$ and $H_N(c)$. Hence $M(f_{N,c}\sigma)\ge4^k$ and $\sigma^{-1}M(f_{N,c}\sigma)\ge18\pi$ on $G_k(c)$, and Lemma~\ref{lem:mass}(iii) applies. On the unit disc, Theorem~4.3 of \cite{GSSW26} controls the mixed weak-type norm of $P^+$ by that of the maximal operator for $u\in B_1$, while Theorem~5.1 of \cite{GSSW26} establishes the bound for the maximal operator when $u\in B_1$ has bounded hyperbolic oscillation; thus bounded hyperbolic oscillation cannot be omitted in Theorem~5.1 either.
+\end{remark}
+
+\begin{remark}[The unit disc]\label{rem:disc}
+Let $\phi(\zeta)=i\frac{1+\zeta}{1-\zeta}$, which maps $\DD$ onto $\HH$ and $-1$ to $0$, and let $\sigma=\sigma_{a,S}$ with $a_k=0$ and $S=\{k:k\ge5\}$. All rectangles lie in a small neighbourhood of $0$, on which $\phi^{-1}$ is bi-Lipschitz and $1-\abs{\phi^{-1}(z)}$ is comparable with $\im z$. Put $\tau=\sigma\circ\phi$ on $\DD$. As in Lemma~\ref{lem:B1}, a Carleson box of length $\ell$ in $\DD$ meets $\phi^{-1}(G_k(0))$ only if $2^{-k}\lesssim\ell$, and the integral of $\tau-1$ over this set is comparable with $4^{-k}$; since $\tau\ge1$, it follows that $\tau\in B_1$ on $\DD$. From
+\[
+\phi(\zeta)-\overline{\phi(\omega)}=\frac{2i(1-\zeta\overline\omega)}{(1-\zeta)(1-\overline\omega)}
+\]
+one sees that $(1-\zeta\overline\omega)^{-2}$ is equal to $-4(1-\zeta)^{-2}(1-\overline\omega)^{-2}\bigl(\phi(\zeta)-\overline{\phi(\omega)}\bigr)^{-2}$. The factor $(1-\zeta)^{-2}$ has modulus bounded above and below near $-1$, and the factor $(1-\overline\omega)^{-2}$ can be absorbed in the test function. The lower bounds of Section~\ref{sec:lower} therefore hold on $\DD$, with other constants, for the test functions $f_{N,0}\circ\phi$ multiplied by $(1-\overline\omega)^2$, and for both operators; the number of admissible levels $k<N$ tends to infinity with $N$. Consequently $\tau\in B_1$ does not suffice in Theorem~1.8 of \cite{GSSW26}.
+
+There is one difference from Theorem~\ref{thm:single}. Since $\abs{(\phi^{-1})'(z)}^2=4\abs{z+i}^{-4}$ lies between $3$ and $4$ on all rectangles, each set $\phi^{-1}(G_k(0))$ has mass between $\frac1{12\pi}$ and $\frac1{9\pi}$ for $\tau^2\,dA$, whereas its mass for $\tau\,dA$ is at most $2\cdot4^{-k}$. Hence $\tau\in L^1(\DD)$, but $\tau^2\notin L^1(\DD)$; more precisely, $\tau^2$ is not integrable on any Carleson box over an arc which contains $-1$ in its interior. Note that \cite{GSSW26} also allows $u^2\notin L^1(\DD)$ (for instance $u(z)=\abs{1-z}^{-1}$). A compact subset of $\DD$ meets only finitely many of these sets, so that $\tau^2$ is locally integrable in $\DD$, and the test functions, on whose supports $\tau=1$, belong to $L^1(\DD,\tau^2)$. In $\HH$ the towers were placed above different points in order to have $\sigma^2$ integrable on every tent; in $\DD$ with these heights this is impossible for infinitely many such rectangles, because $\DD$ is covered by a compact subset and finitely many Carleson boxes, whereas the total mass for $\tau^2\,dA$ is infinite. Heights $4^k k^{-a}$, $\frac12<a<1$, give $\tau^2\in L^1(\DD)$ while preserving the failure of the estimate.
+
+If $S$ is replaced by $\{5,\dots,n+4\}$, as in the proof of Theorem~\ref{thm:uniform}, the weights $\tau_n$ are bounded, their $B_1$ characteristics are bounded uniformly in $n$, and the constants in the estimate tend to infinity. Thus the dependence of the constant on the $B_1$ characteristic fails in $\DD$ also for bounded weights.
+\end{remark}
+
+\begin{remark}[Numerical checks]
+The script \texttt{verify\_mixed\_weak\_type\_example.py} computes averages of the weights over tents, evaluates $P$ and $P^+$ for the test functions by quadrature, and compares the results with the constants $\frac{11}3$, $\frac1{36\pi}$, $\frac9{25}$ and $6$. It also computes the masses in Remark~\ref{rem:disc}. It is not part of a proof.
+\end{remark}
+
+\begin{thebibliography}{10}
+\bibitem{APR19} A. Aleman, S. Pott, M. C. Reguera, \emph{Characterizations of a limiting class $B_\infty$ of B\'ekoll\'e--Bonami weights}, Rev. Mat. Iberoam. \textbf{35} (2019), no.~6, 1677--1692.
+\bibitem{Be82} D. B\'ekoll\'e, \emph{In\'egalit\'es \`a poids pour le projecteur de Bergman dans la boule unit\'e de $\C^n$}, Studia Math. \textbf{71} (1981/82), no.~3, 305--323.
+\bibitem{BB78} D. B\'ekoll\'e, A. Bonami, \emph{In\'egalit\'es \`a poids pour le noyau de Bergman}, C. R. Acad. Sci. Paris S\'er. A-B \textbf{286} (1978), no.~18, A775--A778.
+\bibitem{CNSW25} J. Chen, Z. Nieraeth, C. B. Stockdale, N. A. Wagner, \emph{Weak-type bounds for the Bergman projection with Bekoll\'e--Bonami weights}, arXiv:2507.22363v3 (2025).
+\bibitem{CMR26} J. M. Conde Alonso, M. Monti, E. Rizzo, \emph{Almost sparse operators and Bergman projectors on trees}, arXiv:2610.08211 (2026).
+\bibitem{CMP05} D. Cruz-Uribe, J. M. Martell, C. P\'erez, \emph{Weighted weak-type inequalities and a conjecture of Sawyer}, Int. Math. Res. Not. \textbf{2005}, no.~30, 1849--1871.
+\bibitem{FP26} The Formal Papers Authors, \emph{Formal Papers: A Shared Lean~4 Library and Formalized Paper Corpus}, 2026, \url{https://github.com/google-deepmind/formal-papers}, revision \texttt{bad0998}.
+\bibitem{GSSW26} A. W. Green, C. B. Stockdale, B. Sweeting, N. A. Wagner, \emph{Weak-type estimates for the Bergman projection on planar domains}, arXiv:2607.09642 (2026).
+\bibitem{LOP19} K. Li, S. Ombrosi, C. P\'erez, \emph{Proof of an extension of E. Sawyer's conjecture about weighted mixed weak-type estimates}, Math. Ann. \textbf{374} (2019), no.~1--2, 907--929.
+\bibitem{Saw85} E. Sawyer, \emph{A weighted weak type inequality for the maximal function}, Proc. Amer. Math. Soc. \textbf{93} (1985), no.~4, 610--614.
+\end{thebibliography}
+\end{document}

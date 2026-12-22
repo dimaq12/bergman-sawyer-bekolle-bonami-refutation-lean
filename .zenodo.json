@@ -1,0 +1,38 @@
+{
+  "title": "A counterexample to a mixed weak-type estimate for the Bergman projection",
+  "description": "<p>Paper and Lean 4 formalisation. Chen, Nieraeth, Stockdale and Wagner (arXiv:2507.22363) conjectured that for u in B_1 and v in B_infinity on the upper half-plane the operator f -> v^{-1} P^+(f v), where P^+ is the positive Bergman operator, is bounded from L^1(uv) to L^{1,infinity}(uv). An explicit weight sigma is given for which this fails with u = v = sigma. The weight is bounded on every Carleson tent, its B_1 and B_infinity characteristics are at most 11/3, and it does not have bounded hyperbolic oscillation. The estimate also fails for the Bergman projection itself, and for weights bounded above and below there is no constant which depends on the characteristics in a monotone way. The relation to known positive results is discussed. All theorems, propositions and lemmas of the paper are formalised in Lean 4 with Mathlib.</p>",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "Serikov, Dmitry"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "Bergman projection",
+    "Békollé-Bonami weights",
+    "mixed weak-type estimates",
+    "bounded hyperbolic oscillation",
+    "Lean 4",
+    "Mathlib"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "arXiv:2507.22363",
+      "relation": "references",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "arXiv:2607.09642",
+      "relation": "references",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "arXiv:2610.08211",
+      "relation": "references",
+      "resource_type": "publication-preprint"
+    }
+  ]
+}

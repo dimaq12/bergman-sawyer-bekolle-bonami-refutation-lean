@@ -1,0 +1,26 @@
+{
+ "checks": {
+  "averages at most 11/3, one tower": true,
+  "averages at most 11/3, several towers": true,
+  "averages at most 11/3, random positions": true,
+  "mass of the square of the weight on a rectangle is 1/(36 pi)": true,
+  "width at most 2^-k/16": true,
+  "P+(fv)/v exceeds 6": true,
+  "Re P(fv)/v exceeds 6": true,
+  "|P| at most P+": true,
+  "Re of the kernel at least 0.36 4^k": true,
+  "masses in the disc lie between 1/(12 pi) and 1/(9 pi)": true,
+  "mass of the weight in the disc at most 2 4^-k": true
+ },
+ "values": {
+  "largest average, one tower": 1.75,
+  "largest average, several towers": 1.749794,
+  "largest average, random positions": 1.642744,
+  "smallest value of P+(fv)/v on the rectangles": 9.559802,
+  "smallest value of Re P(fv)/v on the rectangles": 9.479802,
+  "smallest mass of a rectangle in the disc, square of the weight": 0.032244,
+  "largest mass of a rectangle in the disc, square of the weight": 0.035368,
+  "largest mass of a rectangle in the disc times 4^k, weight": 2.0
+ },
+ "all": true
+}
